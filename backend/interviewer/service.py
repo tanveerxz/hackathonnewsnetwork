@@ -279,7 +279,7 @@ def followup(interview_id: str) -> str:
             llm = None
         if llm and hasattr(llm, "complete_text"):
             q = llm.complete_text(config.MODEL_FAST, system, user, name="llm.followup", story_id=iv["story_id"],
-                                  timeout=8.0, max_tokens=150)
+                                  timeout=8.0, max_tokens=150, effort="low")
         elif llm and hasattr(llm, "complete_json"):
             q = (llm.complete_json(config.MODEL_FAST, system, user, '{"question": "string"}', name="llm.followup",
                                    story_id=iv["story_id"], timeout=8.0) or {}).get("question", "")

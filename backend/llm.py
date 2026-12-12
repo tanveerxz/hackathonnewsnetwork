@@ -84,6 +84,9 @@ def _variants(effort: str | None, schema: dict | None) -> list[dict]:
     return out
 
 
+_no_think_off: dict[str, bool] = {}
+
+
 def _call(model: str, system: str, user: str, *, effort, schema, max_tokens: int, deadline: float,
           retries: int) -> str:
     import anthropic
@@ -101,6 +104,10 @@ def _call(model: str, system: str, user: str, *, effort, schema, max_tokens: int
                             messages=[{"role": "user", "content": user}])
         if v["output_config"]:
             kwargs["output_config"] = v["output_config"]
+        # short, latency-bound calls on Sonnet 5.5: skip thinking (disabled is a 400 there; between_tools is the off switch)
+        think_off = effort == "low" and "sonnet-5-5" in model and not _no_think_off.get(model)
+        if think_off:
+            kwargs["thinking"] = {"type": "between_tools"}
         try:
             if v["beta"]:
                 resp = c.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **kwargs)
@@ -108,6 +115,9 @@ def _call(model: str, system: str, user: str, *, effort, schema, max_tokens: int
                 resp = c.messages.create(**kwargs)
         except (anthropic.BadRequestError, anthropic.NotFoundError, anthropic.PermissionDeniedError,
                 anthropic.UnprocessableEntityError, TypeError) as e:
+            if think_off:
+                _no_think_off[model] = True  # thinking switch rejected: retry this shape with default thinking
+                continue
             last = e  # an optional parameter was rejected: try the next, plainer shape
             i += 1
             continue
