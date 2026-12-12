@@ -218,7 +218,8 @@ export default function BroadcastPlayer() {
               }
             } catch {}
           }
-          arr = one;
+          // lead with the chosen story, then the rest of the bulletin
+          arr = [...one, ...(arr || []).filter((s) => s.story_id !== m.story)];
         }
       }
     } catch {
@@ -515,10 +516,10 @@ export default function BroadcastPlayer() {
       if (!next) {
         const q = queueRef.current;
         next = q.find((s) => !playedRef.current.has(s.story_id)) || null;
-        if (!next && q.length && (m.demo || m.fallback)) {
-          // loop pre-built content
+        if (!next && q.length) {
+          // rolling news: show the rundown, then go round the bulletin again
           setPhase("idle");
-          await sleep(m.demo ? 6000 : 4000);
+          await sleep(m.demo ? 6000 : m.fallback ? 4000 : 8000);
           playedRef.current = new Set();
           continue;
         }
