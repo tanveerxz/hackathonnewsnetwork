@@ -31,4 +31,8 @@ export const requestInterview = (id: string, channel?: string) =>
   api<Interview>(`/api/stories/${id}/interview`, "POST", channel ? { channel } : {});
 export const setMission = (objective: string) => api("/api/mission", "POST", { objective });
 export const runReporter = () => api("/api/reporter/run", "POST");
-export const startBreaking = () => api<{ run_id: string; story_id: string }>("/api/breaking/start", "POST", {});
+export const startBreaking = (who: { name?: string; phone?: string } = {}) =>
+  api<{ run_id: string; story_id: string }>("/api/breaking/start", "POST", {
+    ...(who.name?.trim() ? { name: who.name.trim() } : {}),
+    ...(who.phone?.trim() ? { phone: who.phone.trim() } : {}),
+  });

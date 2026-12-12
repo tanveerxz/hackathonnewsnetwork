@@ -214,10 +214,10 @@ export default function MissionControl() {
     }
   }
 
-  async function startBreaking() {
+  async function startBreaking(who: { name?: string; phone?: string } = {}) {
     setBn({ start: Date.now(), steps: [], done: false });
     try {
-      const r = await api.startBreaking();
+      const r = await api.startBreaking(who);
       setBn((b) => (b ? { ...b, storyId: r.story_id } : b));
       toast.success("Breaking news run started");
       scheduleRefresh();

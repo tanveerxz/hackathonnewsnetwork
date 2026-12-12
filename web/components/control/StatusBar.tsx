@@ -47,23 +47,30 @@ export function StatusBar(props: {
   graph?: string;
   bn: BreakingRun | null;
   bnElapsed: number;
-  onBreaking: () => void;
+  onBreaking: (who: { name?: string; phone?: string }) => void;
 }) {
   const { objective, objDirty, onObjective, onSetMission, onRunReporter, sseOk, graph, bn, bnElapsed, onBreaking } = props;
   const [editing, setEditing] = useState(false);
   const [armed, setArmed] = useState(false);
+  const [who, setWho] = useState({ name: "", phone: "" });
   const disarm = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // first press arms and opens the guest fields; any typing keeps it armed; second press goes live
+  function keepArmed() {
+    if (disarm.current) clearTimeout(disarm.current);
+    disarm.current = setTimeout(() => setArmed(false), 20000);
+  }
 
   function pressBreaking() {
     if (bn && !bn.done) return;
     if (!armed) {
       setArmed(true);
-      disarm.current = setTimeout(() => setArmed(false), 4000);
+      keepArmed();
       return;
     }
     if (disarm.current) clearTimeout(disarm.current);
     setArmed(false);
-    onBreaking();
+    onBreaking(who);
   }
 
   const running = Boolean(bn && !bn.done);
@@ -146,6 +153,28 @@ export function StatusBar(props: {
           <div className="flex items-baseline gap-1.5" title="Production clock against the 2 minute budget">
             <span className={`font-mono text-[20px] font-semibold tabular-nums ${over ? "text-onair-hi" : "text-ink"}`}>{mmss(bnElapsed)}</span>
             <span className="font-mono text-[13px] text-ink-3">/ 2:00</span>
+          </div>
+        )}
+        {armed && !running && (
+          <div className="flex items-center gap-2" onKeyDown={(e) => e.key === "Escape" && setArmed(false)}>
+            <input
+              aria-label="Guest name"
+              autoFocus
+              value={who.name}
+              onChange={(e) => (setWho({ ...who, name: e.target.value }), keepArmed())}
+              onKeyDown={(e) => e.key === "Enter" && pressBreaking()}
+              placeholder="Guest name"
+              className="h-9 w-36 rounded-[3px] border border-rule bg-glass px-2.5 text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
+            />
+            <input
+              aria-label="Guest phone"
+              type="tel"
+              value={who.phone}
+              onChange={(e) => (setWho({ ...who, phone: e.target.value }), keepArmed())}
+              onKeyDown={(e) => e.key === "Enter" && pressBreaking()}
+              placeholder="Phone, optional"
+              className="h-9 w-36 rounded-[3px] border border-rule bg-glass px-2.5 font-mono text-[14px] text-ink outline-none placeholder:text-ink-3 focus:border-ink-2"
+            />
           </div>
         )}
         <button
