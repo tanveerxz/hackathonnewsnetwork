@@ -353,8 +353,12 @@ def review_story(story_id: str, revalidate: bool = False) -> dict:
             it["kind"] == "interview" and it["citable"] and (it.get("created_at") or "") > last_refusal
             for it in resolved_by)
 
+        web_only = bool(con) and all(it["kind"] == "web" for it in sup + con)
         if kind == "opinion" and speaker and sup:
             status, blocking, why = "supported", False, "attributed opinion with a source"
+        elif web_only:
+            # two web pages disagree on a detail nobody told us: leave it out of the script, do not stop the story
+            status, blocking, why = "unverified", False, "web sources disagree, left out"
         elif con:
             status, blocking, why = "contradicted", not superseded, "contradicted"
         elif sup and all(it["kind"] == "tip" for it in sup):
