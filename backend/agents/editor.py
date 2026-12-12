@@ -48,6 +48,15 @@ another), record ONE fact claim for the disputed assertion as it was originally 
 contradicts filled in. Do not pick a winner. Do not soften a disputed fact into an opinion to get it through, \
 and do not leave it out.
 - A checkable fact with no item behind it gets empty supports.
+- Self-interested numbers need an independent source. Funding, valuation, revenue, user counts, investor names \
+and records that only the interviewee (or the tipster) asserts about their own company are NOT supported by \
+that person's word: cite their item in neither list, so the claim stays unsupported, and add an attributed \
+opinion claim ("<Speaker> says ..."). A web page from a publication or the company's own public site counts \
+as a source for these.
+- Interview transcripts come from speech recognition and contain misheard names and numbers. When a web item \
+gives the correct spelling of a company, person or investor, or a precise figure, write the claim with the \
+web item's spelling and figure. If the interviewee's figure or name clearly differs from the web item, record \
+the claim as the interviewee stated it with the web item in contradicts.
 - If a HUMAN-EDITED DRAFT is included, extract every factual claim the draft makes. Draft claims with nothing \
 behind them in the material get empty supports.
 

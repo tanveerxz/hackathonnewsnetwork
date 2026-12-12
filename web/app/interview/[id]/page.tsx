@@ -120,7 +120,7 @@ export default function InterviewPage() {
     api(`/api/interviews/${id}`)
       .then((d: Interview) => {
         setIv(d);
-        setTotal((d.questions?.length || 0) + 1);
+        setTotal(d.mode === "polyai_chat" ? 2 : (d.questions?.length || 0) + 1);
         if (d.status === "completed") setPhase("done");
         else if (d.mode === "inbound") setPhase(d.status === "failed" || d.status === "no_answer" ? "callfailed" : "callin");
         else setPhase("ready");
@@ -290,7 +290,34 @@ export default function InterviewPage() {
       nextResolve.current = res;
     });
     startRecognition();
+    // end the answer on its own: once they have spoken, 1.6 s of quiet moves on (the button still works), 25 s cap
+    const vad = (() => {
+      const an = analyser.current;
+      const buf = an ? new Uint8Array(an.fftSize) : null;
+      let spoke = false;
+      let quietSince = 0;
+      const began = Date.now();
+      return setInterval(() => {
+        if (Date.now() - began > 25000) return nextResolve.current?.();
+        if (!an || !buf) return;
+        an.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        if (rms > 0.045) {
+          spoke = true;
+          quietSince = 0;
+        } else if (spoke && rms < 0.025) {
+          quietSince = quietSince || Date.now();
+          if (Date.now() - quietSince > 1600) nextResolve.current?.();
+        }
+      }, 100);
+    })();
     await waitNext;
+    clearInterval(vad);
     nextResolve.current = null;
     await stopRecognition();
     const end = clock();
@@ -329,7 +356,9 @@ export default function InterviewPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: said === NO_TEXT ? "(inaudible)" : said }),
     });
-    return { text: String(d?.text || "").trim(), ended: Boolean(d?.ended) };
+    // the platform's generic recording notice is covered by the consent on this page; our AI disclosure stays
+    const text = String(d?.text || "").replace(/This call will be recorded for training and quality purposes\.?\s*/i, "").trim();
+    return { text, ended: Boolean(d?.ended) };
   };
 
   const upload = async () => {
@@ -425,9 +454,15 @@ export default function InterviewPage() {
         setCurrent("Connecting you to the HNN reporter...");
         try {
           let reply = await agentTurn(guest ? `Hello, this is ${guest}.` : "Hello?");
+          // short and punchy: the question, one follow-up, out
           let n = 1;
-          while (reply.text && !reply.ended && n <= 7) {
+          while (reply.text && !reply.ended && n <= 2) {
             const said = await ask(reply.text, n++);
+            if (n > 2) {
+              void agentTurn(said).catch(() => {}); // keep PolyAI's own record complete, do not wait for it
+              reply = { text: iv.outro, ended: true };
+              break;
+            }
             setPhase("thinking");
             setCurrent("The reporter is thinking...");
             reply = await agentTurn(said);

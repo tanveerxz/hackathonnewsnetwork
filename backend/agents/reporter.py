@@ -25,14 +25,19 @@ For each story give:
 - target_tip_id: the tip whose author we should interview. Prefer a tipster who is interviewable \
 (can_call true). Use null if nobody suitable.
 - target_name, target_team: who we want on the phone.
-- questions: 2 to 3 interview questions. Sharp, specific to the tip, funny but fair, short enough to say \
-aloud in one breath. At least one must pressure-test the boldest claim in the tip (numbers, timings, "first ever").
+- questions: exactly 1 interview question (the live interview is about 30 seconds). Sharp, specific, funny but \
+fair, short enough to say aloud in one breath. It must pressure-test the boldest claim in the tip (numbers, \
+timings, "first ever").
 - satire: true only if the piece is a joke treatment that viewers must not take literally.
 - rank: 1 is the lead story.
 
 Rules: merge tips about the same project into one story. If a tip belongs to an existing story, return that \
 story's story_id so it is updated instead of duplicated. Every tip must end up in exactly one story. \
 Rank by surprise, stakes and interviewability. Never invent facts that are not in the tips or research. \
+Beat: HNN covers what happens AT this hackathon (teams, builds, demos, judges, sponsors, the room). A tip that \
+is general industry news (a funding round, a valuation, a product launch elsewhere) is only a story through a \
+hackathon angle: headline it that way (for example "Founder of fresh unicorn spotted building at Orchestra"), \
+say in reason that the news itself happened outside the event, and rank it below genuine event stories. \
 No em dashes."""
 
 HINT = """{"stories": [{"story_id": "existing id or null", "headline": "str", "angle": "str", "reason": "str",

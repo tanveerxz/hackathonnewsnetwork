@@ -116,12 +116,30 @@ def snippets(max_pages: int = 3, max_chars: int = 1500) -> str:
 SEARCH_URL = "https://api.firecrawl.dev/v2/search"
 
 
-def _query(story: dict) -> str:
+_STOP = {"a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "is", "its", "it", "by", "with", "as",
+         "reportedly", "says", "claims", "claim", "breaking", "details", "thin", "just", "now", "after", "from"}
+
+
+def _query(story: dict) -> tuple[str, str]:
+    """(search query, company name that every result must mention). The company is quoted so we get THEIR
+    coverage, not the topic in general."""
     team = (story.get("target_team") or "").strip()
-    head = (story.get("headline") or "").strip()
-    for junk in ("reportedly", "Reportedly", "Breaking:", "details thin", "Details Thin"):
-        head = head.replace(junk, "")
-    return f'"{team}" {head}'.strip() if team and team.lower() not in head.lower() else head
+    head = re.sub(r"[^\w\s$.%-]", " ", story.get("headline") or "")
+    team_words = {w.lower() for w in team.split()}
+    words = [w for w in head.split() if w.lower() not in _STOP and w.lower() not in team_words]
+    if team:
+        key = sorted(words, key=len, reverse=True)[:1]  # the strongest keyword: Unicorn, Funding, Record...
+        return f'"{team}" ' + " ".join(key), team
+    return " ".join(words[:6]), ""
+
+
+def _mentions(text: str, company: str) -> bool:
+    """Result mentions the company: its most distinctive word (Conduct for "Conduct AI") must appear."""
+    if not company:
+        return True
+    generic = {"ai", "labs", "lab", "inc", "ltd", "team", "the", "app", "io", "hq"}
+    key = [w for w in re.findall(r"\w+", company.lower()) if w not in generic] or [company.lower()]
+    return key[0] in (text or "").lower()
 
 
 def search(query: str, limit: int = 4, story_id: str | None = None) -> list[dict]:
@@ -171,10 +189,13 @@ def investigate_story(story_id: str) -> int:
     story = db.get("stories", story_id)
     if not story or db.all("sources", "story_id=? AND kind='web'", (story_id,)):
         return 0
-    q = _query(story)
+    q, company = _query(story)
     if not q:
         return 0
-    hits = search(q, story_id=story_id)
+    hits = [h for h in search(q, story_id=story_id) if _mentions(h["title"] + " " + h["text"], company)]
+    if not hits and company:  # nothing for company plus keyword: their coverage in general
+        q = f'"{company}"'
+        hits = [h for h in search(q, story_id=story_id) if _mentions(h["title"] + " " + h["text"], company)]
     from backend import graph
     added = 0
     for h in hits[:4]:
