@@ -43,3 +43,14 @@ export type PublicConfig = {
   tip_url?: string; public_base_url?: string; mission_objective?: string; graph_backend?: "turingdb" | "sqlite";
 };
 export type Tip = { id: string; name: string; team: string; project: string; tip: string; created_at: string };
+
+export type StepStatus = "done" | "active" | "todo" | "skipped" | "failed";
+export type Step = { key: string; label: string; status: StepStatus; detail: string };
+export type Progress = {
+  story_id: string | null;
+  headline: string | null;
+  state: string | null;
+  target_name?: string | null;
+  steps: Step[];
+  interview: { id: string; status: string; question: string | null; url: string } | null;
+};

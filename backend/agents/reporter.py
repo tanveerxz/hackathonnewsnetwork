@@ -168,10 +168,7 @@ def _run(objective: str | None) -> list[str]:
                          "angle": fields["angle"], "target": name, "target_team": team,
                          "can_call": bool(phone), "questions": questions, "tip_ids": tip_ids,
                          "satire": bool(r.get("satire"))})
-            try:  # check the claim against the web and the news before anyone is interviewed
-                research.investigate_async(sid)
-            except Exception as e:  # noqa: BLE001
-                print(f"[reporter] web research skipped: {e}", flush=True)
+            # the orchestrator researches it next, then the Editor decides whether an interview is needed
         story = db.get("stories", sid)
         story_by_id[sid] = story
         try:

@@ -154,8 +154,26 @@ def run_reporter(objective: str | None = None, trigger: str = "manual") -> list[
                               "ms": int(ms)})
     if config.AUTO_INTERVIEW:
         for sid in story_ids:
-            background(start_interview, sid, "Reporter opened the story")
+            background(research_then_interview, sid)
     return story_ids
+
+
+def research_then_interview(story_id: str) -> None:
+    """The newsroom procedure: research the web first, let the Editor check the claim against it, and only
+    interview when something is still unconfirmed. Research hands a story with sources to the Editor itself;
+    the Editor clears it or commissions an interview with its gap questions. Nothing found online: interview."""
+    added = 0
+    mod = _module("backend.research")
+    if mod is not None and hasattr(mod, "investigate_story"):
+        try:
+            added = mod.investigate_story(story_id) or 0
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            events.emit("system", f"Web research failed, going straight to interview: {_short(str(e), 120)}",
+                        story_id)
+    story = db.get("stories", story_id) or {}
+    if not added and story.get("state") in (state.DISCOVERED, state.INVESTIGATING):
+        start_interview(story_id, "Nothing on the web confirms this: the tipster is the only source")
 
 
 def _fallback_reporter() -> list[str]:

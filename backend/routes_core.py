@@ -3,7 +3,7 @@ Mounted by app.py. Long work runs in background threads via orchestrator.backgro
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from backend import db, events, orchestrator, segment, state
+from backend import db, events, orchestrator, progress, segment, state
 
 router = APIRouter()
 
@@ -153,4 +153,20 @@ def broadcast_queue():
             continue
         seg["ticker"] = segment.ticker_lines(s["id"])  # keep the ticker current
         out.append(seg)
+    return out
+
+
+@router.get("/api/stories/{sid}/progress")
+def story_progress(sid: str):
+    out = progress.story_progress(sid)
+    if out is None:
+        raise HTTPException(404, "no such story")
+    return out
+
+
+@router.get("/api/tips/{tid}/progress")
+def tip_progress(tid: str):
+    out = progress.tip_progress(tid)
+    if out is None:
+        raise HTTPException(404, "no such tip")
     return out

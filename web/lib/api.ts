@@ -1,4 +1,4 @@
-import type { PublicConfig, Story, StoryDetail, HNNEvent, Interview } from "./types";
+import type { PublicConfig, Story, StoryDetail, HNNEvent, Interview, Progress } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -19,6 +19,8 @@ export async function api<T = unknown>(path: string, method = "GET", body?: unkn
 
 export const getStories = () => api<Story[]>("/api/stories");
 export const getStory = (id: string) => api<StoryDetail>(`/api/stories/${id}`);
+export const getProgress = (id: string) => api<Progress>(`/api/stories/${id}/progress`);
+export const getTipProgress = (id: string) => api<Progress>(`/api/tips/${id}/progress`);
 export const getConfig = () => api<PublicConfig>("/api/config/public");
 export const getRecentEvents = (limit = 100) => api<HNNEvent[]>(`/api/events/recent?limit=${limit}`);
 export const approve = (id: string) => api(`/api/stories/${id}/approve`, "POST");

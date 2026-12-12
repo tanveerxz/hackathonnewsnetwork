@@ -187,8 +187,11 @@ def investigate_story(story_id: str) -> int:
     """Search the web and news for a story's claim and attach the hits as WEB sources the Editor can cite.
     Runs once per story. Returns how many sources were added."""
     story = db.get("stories", story_id)
-    if not story or db.all("sources", "story_id=? AND kind='web'", (story_id,)):
+    if not story:
         return 0
+    have = db.all("sources", "story_id=? AND kind='web'", (story_id,))
+    if have:
+        return len(have)
     q, company = _query(story)
     if not q:
         return 0

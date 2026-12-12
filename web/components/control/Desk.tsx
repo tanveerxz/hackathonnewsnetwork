@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Check, ExternalLink, FileText, Gavel, Mic, Pencil, Send, Skull, X } from "lucide-react";
 import * as api from "@/lib/api";
 import type { Claim, Interview, Source, Story, StoryDetail as SD } from "@/lib/types";
+import { Procedure } from "./Procedure";
 import { Lamp, MonitorLabel, TALLY, fmtSecs, mediaUrl, stateLabel, useOrigin } from "./gallery";
 
 type Tab = "evidence" | "script" | "interview";
@@ -415,6 +416,8 @@ export function Desk({
               </span>
             ) : null}
           </div>
+
+          {id && <Procedure id={id} refreshKey={refreshKey} />}
 
           {/* lower third / edit */}
           {mode === "edit" ? (

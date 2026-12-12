@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, CloudOff } from "lucide-react";
+import { TipProgress } from "./TipProgress";
 
 type Tip = { name: string; team: string; project: string; tip: string; phone: string; consent: boolean };
 const QUEUE_KEY = "hnn_tip_queue";
@@ -14,16 +15,18 @@ function readQueue(): Tip[] {
   }
 }
 
-async function postTip(t: Tip): Promise<boolean> {
+async function postTip(t: Tip): Promise<string | null> {
   try {
     const r = await fetch("/api/tips", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(t),
     });
-    return r.ok;
+    if (!r.ok) return null;
+    const j = await r.json().catch(() => ({}));
+    return (j && j.id) || "sent";
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -44,6 +47,7 @@ const field =
 export default function TipPage() {
   const [form, setForm] = useState<Tip>(empty);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "queued">("idle");
+  const [tipId, setTipId] = useState<string | null>(null);
 
   useEffect(() => {
     const first = setTimeout(flushQueue, 0);
@@ -62,7 +66,9 @@ export default function TipPage() {
     if (!form.name.trim() || !form.tip.trim()) return;
     setStatus("sending");
     const payload = { ...form, phone: form.consent ? form.phone : "" };
-    if (await postTip(payload)) {
+    const sentId = await postTip(payload);
+    if (sentId) {
+      setTipId(sentId);
       setStatus("sent");
     } else {
       localStorage.setItem(QUEUE_KEY, JSON.stringify([...readQueue(), payload]));
@@ -99,7 +105,7 @@ export default function TipPage() {
                 </h1>
                 <p className="text-[18px] leading-snug text-ink-2">
                   {status === "sent"
-                    ? "Thanks. Your tip is with the HNN newsroom and our AI reporters are already on it. Watch the evening bulletin."
+                    ? "Thanks. Your tip is with the HNN newsroom. Follow it live below: we check the web first, and only call you if we need to."
                     : "The newsroom is out of reach right now. Your tip is safe here and sends itself as soon as the line is back."}
                 </p>
               </div>
@@ -108,6 +114,7 @@ export default function TipPage() {
                 {status === "sent" ? "Filed with the newsroom" : "Queued, retrying"}
               </div>
             </div>
+            {status === "sent" && tipId && tipId !== "sent" && <TipProgress tipId={tipId} />}
             <button onClick={() => setStatus("idle")} className="key h-14 text-[18px]">
               Send another tip
             </button>
