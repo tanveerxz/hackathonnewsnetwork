@@ -25,6 +25,8 @@ import time
 from backend import config, db, events, graph, llm, research
 
 MAX_REINVESTIGATIONS = 2
+# one interview per story by default: after it, open gaps go to the producer, not to another call
+MAX_INTERVIEWS = int(config.env("HNN_MAX_INTERVIEWS", "1") or 1)
 
 # ---------------------------------------------------------------- prompts
 REVIEW_SYSTEM = """You are the Editor at HNN (Hackathon News Network), a funny but scrupulously fair live \
@@ -391,7 +393,8 @@ def review_story(story_id: str, revalidate: bool = False) -> dict:
         followups = [f"We have conflicting accounts on this: \"{_short(v['text'], 90)}\". What exactly is true?"
                      for v in blocking[:2]]
     reinv = int(story.get("reinvestigations") or 0)
-    if reinv >= MAX_REINVESTIGATIONS:
+    done_ivs = len(db.all("interviews", "story_id=? AND status='completed'", (story["id"],)))
+    if reinv >= MAX_REINVESTIGATIONS or done_ivs >= MAX_INTERVIEWS:
         return _needs_human(story, reasons, blocking, notes, followups)
     return _reinvestigate(story, reasons, blocking, notes, followups, reinv)
 
@@ -501,8 +504,8 @@ def _needs_human(story: dict, reasons: list[str], blocking: list[dict], notes: d
     reinv = int(story.get("reinvestigations") or 0)
     summary = (f"Escalated to a human: {'; '.join(reasons[:2])}"
                + (f" (+{len(reasons) - 2} more)" if len(reasons) > 2 else "")
-               + (f". Still unresolved after {reinv} follow-up interviews, the editor will not publish or ask again."
-                  if blocking else ""))
+               + (". Still unresolved after the interview: the producer decides whether to publish with edits, "
+                  "call again or kill it." if blocking else ""))
     notes.update(decision="needs_human", reasons=reasons, summary=summary, followup_questions=followups or [])
     db.update("stories", sid, editor_notes=notes)
     ev = _evidence_ids(blocking)

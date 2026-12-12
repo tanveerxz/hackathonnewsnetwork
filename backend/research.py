@@ -167,7 +167,7 @@ def search(query: str, limit: int = 4, story_id: str | None = None) -> list[dict
             seen.add(url)
             title = x.get("title") or (x.get("metadata") or {}).get("title") or ""
             desc = x.get("description") or x.get("snippet") or ""
-            md = (x.get("markdown") or "").replace("—", ", ")
+            md = (x.get("markdown") or "").replace("\u2014", ", ")
             results.append({"url": url, "title": str(title)[:200], "date": x.get("date") or "",
                             "text": (f"{title}. {desc}\n{md}").strip()[:1500]})
         ok = True

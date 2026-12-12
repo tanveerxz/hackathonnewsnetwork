@@ -14,6 +14,7 @@ from pathlib import Path
 
 os.environ.setdefault("HNN_DB_PATH", "backend/data/test-ai.db")
 os.environ["HNN_NO_INTERVIEW"] = "1"
+os.environ.setdefault("HNN_MAX_INTERVIEWS", "3")  # these tests exercise the follow-up loop
 
 from backend import config, db, events, graph, llm, state  # noqa: E402
 from backend.agents import editor  # noqa: E402
