@@ -3,6 +3,8 @@ Run: HNN_DB_PATH=backend/data/test-breaking.db .venv/Scripts/python.exe backend/
 (also collectable by pytest)
 """
 import os
+os.environ.setdefault("HNN_NO_POLYAI_CHAT", "1")  # these tests cover the browser path
+import os
 import subprocess
 import sys
 import tempfile
