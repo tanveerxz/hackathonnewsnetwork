@@ -82,7 +82,14 @@ export function GalleryLog({
             <span className="rounded-[6px] bg-white p-[2vmin]">
               <QRCodeSVG value={tipUrl} size={512} fgColor="#07142e" style={{ width: "min(68vh, 80vw)", height: "min(68vh, 80vw)" }} />
             </span>
-            <span className="font-mono text-[clamp(14px,1.6vw,22px)] text-ink-2">{tipUrl}</span>
+            <a
+              href={tipUrl}
+              target="_blank"
+              onClick={(e) => e.stopPropagation()}
+              className="cursor-pointer font-mono text-[clamp(14px,1.6vw,22px)] text-ink-2 underline decoration-ink-3 underline-offset-4 hover:text-ink"
+            >
+              {tipUrl}
+            </a>
             <span className="font-display text-[13px] font-bold tracking-[0.1em] text-ink-3 uppercase">Click anywhere or press Esc to close</span>
           </div>
         )}
