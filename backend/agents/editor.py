@@ -320,7 +320,7 @@ def review_story(story_id: str, revalidate: bool = False) -> dict:
     try:
         out = llm.complete_json(config.MODEL_EDITOR, REVIEW_SYSTEM, user, REVIEW_HINT, schema=REVIEW_SCHEMA,
                                 name="editor.review", story_id=story_id, timeout=120, max_tokens=12000,
-                                effort="medium")
+                                effort=config.env("HNN_EDITOR_EFFORT", "low"))
     except Exception as e:  # noqa: BLE001  model down or no key: conservative rule-based check
         events.emit("system", f"Editor model unavailable, using rule-based verification: {_short(str(e), 100)}",
                     story_id)
@@ -566,8 +566,9 @@ def _write_full(story: dict, items: list[dict]) -> str:
             + ("\n".join(f"- {it['speaker']}: \"{it['text']}\"" for it in lines[-14:]) or "none")
             + "\n\nWrite the script.")
     try:
-        out = llm.complete_json(config.MODEL_EDITOR, SCRIPT_SYSTEM, user, SCRIPT_HINT, schema=SCRIPT_SCHEMA,
-                                name="editor.script", story_id=sid, timeout=90, max_tokens=8000, effort="medium")
+        # the claims are already verified: writing them up is fast-model work
+        out = llm.complete_json(config.MODEL_FAST, SCRIPT_SYSTEM, user, SCRIPT_HINT, schema=SCRIPT_SCHEMA,
+                                name="editor.script", story_id=sid, timeout=60, max_tokens=4000, effort="low")
         if not (out.get("script") or "").strip():
             raise llm.LLMError("editor returned an empty script")
     except Exception as e:  # noqa: BLE001
