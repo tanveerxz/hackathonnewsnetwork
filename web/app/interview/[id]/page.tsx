@@ -361,6 +361,17 @@ export default function InterviewPage() {
     return { text, ended: Boolean(d?.ended) };
   };
 
+  // PolyAI's first turn (new conversation plus opening line) takes 8 to 13 s: start it while the guest reads the
+  // consent screen, so the reporter is ready the moment they tap Start
+  const warm = useRef<Promise<{ text: string; ended: boolean }> | null>(null);
+  useEffect(() => {
+    if (!iv || iv.mode !== "polyai_chat" || warm.current || iv.status !== "pending") return;
+    const g = iv.interviewee_name?.trim() || "";
+    warm.current = agentTurn(g ? `Hello, this is ${g}.` : "Hello?");
+    warm.current.catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [iv]);
+
   const upload = async () => {
     setPhase("uploading");
     setError("");
@@ -453,7 +464,8 @@ export default function InterviewPage() {
         setPhase("thinking");
         setCurrent("Connecting you to the HNN reporter...");
         try {
-          let reply = await agentTurn(guest ? `Hello, this is ${guest}.` : "Hello?");
+          const greet = guest ? `Hello, this is ${guest}.` : "Hello?";
+          let reply = warm.current ? await warm.current.catch(() => agentTurn(greet)) : await agentTurn(greet);
           // short and punchy: the question, one follow-up, out
           let n = 1;
           while (reply.text && !reply.ended && n <= 2) {
