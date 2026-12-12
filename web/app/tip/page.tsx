@@ -147,23 +147,8 @@ export default function TipPage() {
             </div>
             <label className="flex items-start gap-3 rounded-[3px] border border-rule bg-panel/50 p-4">
               <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-onair" checked={form.consent} onChange={set("consent")} />
-              <span className="text-[16px] leading-snug">I agree to be interviewed by an AI reporter, and that my answers may be broadcast.</span>
+              <span className="text-[16px] leading-snug">Happy to be interviewed by HNN's AI reporter, and for my answers to be broadcast.</span>
             </label>
-            {form.consent && (
-              <div>
-                <label htmlFor="phone" className={label}>Phone for the interview</label>
-                <input
-                  id="phone"
-                  className={field}
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="+447700900123"
-                  value={form.phone}
-                  onChange={set("phone")}
-                />
-              </div>
-            )}
             <button type="submit" disabled={status === "sending"} className="key key-red mt-1 h-16 text-[24px] font-black">
               {status === "sending" ? "Sending..." : "Send tip"}
             </button>
