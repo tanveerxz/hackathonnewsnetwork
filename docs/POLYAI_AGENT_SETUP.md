@@ -1,5 +1,14 @@
 # PolyAI agent setup for HNN interviews
 
+> **What runs at the demo:** the interview page in the browser relays each answer to the live PolyAI agent
+> through the PolyAI ADK (`poly chat --environment live --channel voice`, see
+> `backend/interviewer/polyai_chat.py`). The story's headline, interviewee and Editor gap question go in as SIP
+> headers on the first turn, and each turn takes about 3 seconds. Speech to text is fal (ElevenLabs).
+>
+> Everything below documents the **outbound phone call** path (`backend/interviewer/polyai.py`). It is built and
+> tested against a mock, but our PolyAI plan has no outbound calling or phone number, so it is dormant. It
+> switches on by itself when `POLYAI_AUTH_TOKEN` and a phone number are present.
+
 What the founder configures in the PolyAI agent so `backend/interviewer/polyai.py` can run a real phone interview.
 Code side is complete: trigger, status polling, conversation lookup, transcript, interviewee-only WAV, fallback.
 
