@@ -81,7 +81,8 @@ def polyai_chat_ok() -> bool:
     try:
         from backend.interviewer import polyai_chat
         return polyai_chat.available()
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        print(f"[interviewer] polyai_chat unavailable: {type(e).__name__}: {e}", flush=True)
         return False
 
 
@@ -192,6 +193,30 @@ def to_wav(src: Path, dst: Path) -> None:
                         "-c:a", "pcm_s16le", str(dst)], capture_output=True, text=True, timeout=120)
     if r.returncode != 0 or not dst.exists() or dst.stat().st_size < 100:
         raise RuntimeError(f"ffmpeg failed: {r.stderr.strip()[-300:]}")
+
+
+def transcribe(interview_id: str, data: bytes, filename: str = "") -> str:
+    """One answer clip -> text with fal (Wizper, Whisper as backup). Used when the phone's own speech recognition
+    hears nothing (iPhones often refuse recognition while the mic is being recorded)."""
+    import tempfile
+    iv = db.get("interviews", interview_id) or {}
+    ext = (Path(filename).suffix or ".webm") if filename else ".webm"
+    with tempfile.TemporaryDirectory() as d:
+        src, wav = Path(d) / f"answer{ext}", Path(d) / "answer.wav"
+        src.write_bytes(data)
+        to_wav(src, wav)
+        from media import fal_util
+        import fal_client
+        url = fal_client.SyncClient(key=config.FAL_KEY).upload_file(str(wav))
+        for endpoint, args in (("fal-ai/wizper", {"audio_url": url, "task": "transcribe", "language": "en"}),
+                               ("fal-ai/whisper", {"audio_url": url, "task": "transcribe", "language": "en"})):
+            try:
+                res, _ = fal_util.call(endpoint, args, iv.get("story_id"), timeout=40)
+                text = (res.get("text") or " ".join(c.get("text", "") for c in res.get("chunks") or [])).strip()
+                return text
+            except Exception as e:  # noqa: BLE001
+                print(f"[interviewer] {endpoint} failed: {e}", flush=True)
+    return ""
 
 
 def save_audio(interview_id: str, data: bytes, filename: str = "", provider: str = "browser") -> dict:

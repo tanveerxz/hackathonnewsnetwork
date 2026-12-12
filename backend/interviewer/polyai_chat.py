@@ -67,3 +67,7 @@ def turn(interview_id: str, text: str) -> dict:
                     {"interview_id": interview_id, "channel": "polyai_chat",
                      "conversation_id": conv["conversation_id"], "url": conv.get("url")})
     return {"text": reply, "ended": ended, "conversation_id": conv.get("conversation_id"), "ms": int(ms)}
+
+
+print(f"[polyai_chat] poly={POLY_BIN} exists={Path(POLY_BIN).exists()} project={(PROJECT_DIR / 'project.yaml').exists()} "
+      f"available={available()}", flush=True)

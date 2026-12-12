@@ -80,6 +80,17 @@ async def audio(iid: str, file: UploadFile = File(...)):
         raise HTTPException(400, f"could not process audio: {e}") from e
 
 
+@router.post("/interviews/{iid}/transcribe")
+async def transcribe(iid: str, file: UploadFile = File(...)):
+    _iv(iid)
+    data = await file.read()
+    from starlette.concurrency import run_in_threadpool
+    try:
+        return {"text": await run_in_threadpool(service.transcribe, iid, data, file.filename or "")}
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"transcription failed: {str(e)[:200]}") from e
+
+
 @router.post("/interviews/{iid}/complete")
 def complete(iid: str):
     _iv(iid)

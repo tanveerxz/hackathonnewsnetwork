@@ -271,6 +271,20 @@ export default function InterviewPage() {
     setAnswer("");
     micOn();
     answerStart.current = clock();
+    // a clip of just this answer, so the server can transcribe it if the phone's recognizer hears nothing
+    let clip: MediaRecorder | null = null;
+    const clipChunks: Blob[] = [];
+    try {
+      if (stream.current) {
+        clip = new MediaRecorder(stream.current, mime.current ? { mimeType: mime.current } : undefined);
+        clip.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) clipChunks.push(e.data);
+        };
+        clip.start();
+      }
+    } catch {
+      clip = null;
+    }
     setPhase("listening");
     const waitNext = new Promise<void>((res) => {
       nextResolve.current = res;
@@ -281,7 +295,29 @@ export default function InterviewPage() {
     await stopRecognition();
     const end = clock();
     micOff();
-    const text = answerRef.current.trim() || NO_TEXT;
+    if (clip && clip.state !== "inactive") {
+      await new Promise<void>((res) => {
+        clip!.onstop = () => res();
+        try {
+          clip!.stop();
+        } catch {
+          res();
+        }
+      });
+    }
+    let text = answerRef.current.trim();
+    if (!text && clipChunks.length) {
+      setPhase("thinking");
+      setCurrent("Getting that down...");
+      try {
+        const ext = mime.current.includes("mp4") ? "mp4" : mime.current.includes("ogg") ? "ogg" : "webm";
+        const fd = new FormData();
+        fd.append("file", new Blob(clipChunks, { type: mime.current || "audio/webm" }), `answer.${ext}`);
+        const r = await fetch(`/api/interviews/${id}/transcribe`, { method: "POST", body: fd });
+        if (r.ok) text = String((await r.json())?.text || "").trim();
+      } catch {}
+    }
+    text = text || NO_TEXT;
     await postTurn({ speaker: "interviewee", text, t_start: answerStart.current, t_end: end });
     return text;
   };

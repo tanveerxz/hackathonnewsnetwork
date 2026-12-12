@@ -91,3 +91,16 @@ Demo script and fallback ladder: scripts/DEMO.md. Pre-stage check: `.venv/Script
 - QA scripts: `scripts/qa-smoke.py` (--read-only, --with-keys, --live-full), `scripts/export-bulletin.py`.
 - Run tests with `HNN_DB_PATH=<scratch> HNN_TURINGDB_GRAPH=hnn_test` so they don't pollute the demo graph.
 - Open: the model Editor sometimes needs two follow-ups to clear a consistent clarification (acceptable, it errs strict).
+
+## PolyAI (resolved path, ~15:45)
+- Plan has no outbound and no phone number; the Conversations API key is refused (401/403 on every host).
+- WORKING PATH: PolyAI ADK (`poly`, installed with uv on Python 3.14, founder signed in with `poly login --region studio`).
+  Project connected at backend/data/polyai_adk/ws-8aa4f710/AGENT-XOERXY57 (branch hnn-demo exists for `poly call`).
+- backend/interviewer/polyai_chat.py relays each interviewee answer to the LIVE agent with `poly chat --environment live
+  --channel voice --json` (first turn sends our SIP headers, then --conversation-id). About 2.5 to 3.5 s per turn.
+- New interview channel `polyai_chat` (auto when ADK available and no outbound): the browser interview page speaks the
+  agent's lines, listens, records the interviewee, and falls back to the built-in reporter if PolyAI errors.
+  Disable with HNN_NO_POLYAI_CHAT=1.
+- Call-in mode (POLYAI_INBOUND_NUMBER) also built, unused (no number).
+- `poly call` (laptop voice) timed out connecting audio on venue WiFi.
+- fal: done. Assets rendered (ElevenLabs narration, FLUX, intro/outro, 65 s fallback bulletin).
