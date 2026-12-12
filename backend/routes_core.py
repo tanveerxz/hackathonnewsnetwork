@@ -130,8 +130,8 @@ def resolve(sid: str, body: ResolveIn):
 def research_story(sid: str):
     if not db.get("stories", sid):
         raise HTTPException(404, "no such story")
-    from backend import research
-    return {"added": research.investigate_story(sid)}
+    orchestrator.background(orchestrator.research_then_interview, sid)
+    return {"started": True}
 
 
 @router.post("/api/stories/{sid}/review")

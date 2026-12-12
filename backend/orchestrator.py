@@ -152,9 +152,8 @@ def run_reporter(objective: str | None = None, trigger: str = "manual") -> list[
                         f"{'story' if len(story_ids) == 1 else 'stories'}",
                         data={"trigger": trigger, "story_ids": story_ids, "tips": n_tips, "fallback": used_fallback,
                               "ms": int(ms)})
-    if config.AUTO_INTERVIEW:
-        for sid in story_ids:
-            background(research_then_interview, sid)
+    for sid in story_ids:  # research and the Editor check always run; they decide whether to interview
+        background(research_then_interview, sid)
     return story_ids
 
 

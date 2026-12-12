@@ -102,7 +102,7 @@ def run_research(extra_urls: list[str] | None = None, max_new: int = 4) -> list[
 
 
 def pages() -> list[dict]:
-    return [p for p in _load().values() if p.get("ok")]
+    return [p for k, p in _load().items() if not k.startswith("search::") and isinstance(p, dict) and p.get("ok")]
 
 
 def snippets(max_pages: int = 3, max_chars: int = 1500) -> str:
