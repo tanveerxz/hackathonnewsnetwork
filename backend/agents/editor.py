@@ -11,7 +11,7 @@ How a review works:
      attributed opinion ("X says ...") + one source  -> supported, publishable
      fact + at least one supporting source, no contradicting source -> supported, publishable
      fact with a contradicting source -> contradicted, BLOCKS
-     fact with no source -> unverified, BLOCKS
+     fact with no source, or only the tip behind it -> unverified, BLOCKS
 4. Nothing blocks: write the script, DRAFTED -> AWAITING_APPROVAL, return draft_ok.
    Something blocks: DRAFTED -> INVESTIGATING with a concrete reason and a new follow-up interview whose
    questions target the conflict. After state.MAX_REINVESTIGATIONS refusals: NEEDS_HUMAN.
@@ -62,6 +62,7 @@ the claim as the interviewee stated it with the web item in contradicts.
 - If a HUMAN-EDITED DRAFT is included, extract every factual claim the draft makes. Draft claims with nothing \
 behind them in the material get empty supports.
 
+Only extract claims the tip, the interview or the draft actually make about the world. A story's angle or headline framing (for example whether it is linked to the hackathon) is not a claim to verify unless a source asserts it. \
 Earlier claims: if EARLIER CLAIMS are listed and you are judging the same claim again, reuse its claim_id. \
 If an answer in a FOLLOW-UP interview explicitly settles an earlier conflict, keep the earlier claim with its \
 contradicts, set superseded to true and resolved_by to the follow-up item ids, and add a new corrected claim \
@@ -356,6 +357,9 @@ def review_story(story_id: str, revalidate: bool = False) -> dict:
             status, blocking, why = "supported", False, "attributed opinion with a source"
         elif con:
             status, blocking, why = "contradicted", not superseded, "contradicted"
+        elif sup and all(it["kind"] == "tip" for it in sup):
+            # tips are leads, not evidence: a fact only the tip asserts needs the web or an interview
+            status, blocking, why = "unverified", not superseded, "only the tip says so"
         elif sup:
             status, blocking, why = "supported", False, "supported"
         else:

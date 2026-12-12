@@ -120,6 +120,33 @@ _STOP = {"a", "an", "the", "of", "to", "in", "on", "at", "for", "and", "or", "is
          "reportedly", "says", "claims", "claim", "breaking", "details", "thin", "just", "now", "after", "from"}
 
 
+_Q_SYSTEM = ("You plan a newsroom's web search to fact-check a tip. Name the subject the tip is about (the company, "
+             "product, event or person whose coverage would confirm or refute it), never the tipster's own team "
+             "unless the tip is about that team. Write one precise search query (3 to 8 words, the subject in "
+             "double quotes, plus the key fact: funding, valuation, launch, venue, date). must_mention is the single "
+             "distinctive word every relevant result must contain (for example Conduct, Legora, or a venue name).")
+_Q_HINT = '{"subject": "str", "query": "str", "must_mention": "str"}'
+_Q_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["subject", "query", "must_mention"],
+             "properties": {"subject": {"type": "string"}, "query": {"type": "string"},
+                            "must_mention": {"type": "string"}}}
+
+
+def _plan(story: dict) -> tuple[str, str] | None:
+    """Ask the fast model what the tip is about and what to search. None on failure (heuristic takes over)."""
+    from backend import llm
+    tips = [db.get("tips", r["ref"]) for r in db.all("sources", "story_id=? AND kind='tip'", (story["id"],))]
+    tip_text = "\n".join(f"- {t.get('name')} ({t.get('team') or 'no team'}): {t.get('tip')}" for t in tips if t)
+    user = f"Headline: {story.get('headline')}\nSummary: {story.get('summary')}\nTips:\n{tip_text}"
+    try:
+        out = llm.complete_json(config.MODEL_FAST, _Q_SYSTEM, user, _Q_HINT, schema=_Q_SCHEMA, name="research.plan",
+                                story_id=story["id"], timeout=20, max_tokens=400, effort="low")
+        q, must = (out.get("query") or "").strip(), (out.get("must_mention") or "").strip()
+        return (q, must) if q else None
+    except Exception as e:  # noqa: BLE001
+        print(f"[research] query planning failed, using headline words: {e}", flush=True)
+        return None
+
+
 def _query(story: dict) -> tuple[str, str]:
     """(search query, company name that every result must mention). The company is quoted so we get THEIR
     coverage, not the topic in general."""
@@ -192,7 +219,7 @@ def investigate_story(story_id: str) -> int:
     have = db.all("sources", "story_id=? AND kind='web'", (story_id,))
     if have:
         return len(have)
-    q, company = _query(story)
+    q, company = _plan(story) or _query(story)
     if not q:
         return 0
     hits = [h for h in search(q, story_id=story_id) if _mentions(h["title"] + " " + h["text"], company)]

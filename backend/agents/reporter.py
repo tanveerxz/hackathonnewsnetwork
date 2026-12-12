@@ -34,10 +34,7 @@ timings, "first ever").
 Rules: merge tips about the same project into one story. If a tip belongs to an existing story, return that \
 story's story_id so it is updated instead of duplicated. Every tip must end up in exactly one story. \
 Rank by surprise, stakes and interviewability. Never invent facts that are not in the tips or research. \
-Beat: HNN covers what happens AT this hackathon (teams, builds, demos, judges, sponsors, the room). A tip that \
-is general industry news (a funding round, a valuation, a product launch elsewhere) is only a story through a \
-hackathon angle: headline it that way (for example "Founder of fresh unicorn spotted building at Orchestra"), \
-say in reason that the news itself happened outside the event, and rank it below genuine event stories. \
+Beat: HNN covers what happens at this hackathon first (teams, builds, demos, judges, sponsors, the room), and real tech news from tips too (a funding round, a valuation, a launch). Report outside news as what it is, a tech news story: never invent or imply a link to the hackathon that no tip states, and do not put one in the headline or angle. Rank event stories above outside news. \
 No em dashes."""
 
 HINT = """{"stories": [{"story_id": "existing id or null", "headline": "str", "angle": "str", "reason": "str",
