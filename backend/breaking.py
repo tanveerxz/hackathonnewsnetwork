@@ -294,6 +294,8 @@ def _place_call(run_id: str, channel: str | None) -> dict | None:
                 db.update("interviews", iv["id"], questions=[QUESTION])
         note = ("Phone channel unavailable, browser interview ready: scan the QR" if wanted_phone
                 else "Browser interview ready: scan the QR")
+    elif iv and not iv.get("call_sid") and ch == "polyai":
+        note = f"Call-in ready: waiting for a call to HNN on {config.POLYAI_INBOUND_NUMBER}"
     else:
         note = f"Outbound call placed via {ch}"
     _end(run_id, "call", ok=(ch != "browser" or not wanted_phone), note=note,

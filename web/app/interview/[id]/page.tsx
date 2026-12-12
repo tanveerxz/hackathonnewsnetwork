@@ -15,8 +15,10 @@ type Interview = {
   interviewee_name: string;
   team: string;
   headline: string;
+  mode?: string;
+  dial_number?: string;
 };
-type Phase = "loading" | "missing" | "ready" | "speaking" | "listening" | "thinking" | "uploading" | "done" | "error";
+type Phase = "loading" | "missing" | "callin" | "callfailed" | "ready" | "speaking" | "listening" | "thinking" | "uploading" | "done" | "error";
 
 type MicProblem = "denied" | "nomic" | "busy" | "unsupported" | "other";
 const NO_TEXT = "(spoken answer, see audio)";
@@ -119,7 +121,9 @@ export default function InterviewPage() {
       .then((d: Interview) => {
         setIv(d);
         setTotal((d.questions?.length || 0) + 1);
-        setPhase(d.status === "completed" ? "done" : "ready");
+        if (d.status === "completed") setPhase("done");
+        else if (d.mode === "inbound") setPhase(d.status === "failed" || d.status === "no_answer" ? "callfailed" : "callin");
+        else setPhase("ready");
       })
       .catch(() => setPhase("missing"));
     return () => {
@@ -132,6 +136,21 @@ export default function InterviewPage() {
       } catch {}
     };
   }, [id]);
+
+  // Call-in backup: the guest phones the PolyAI reporter; we only watch the interview status here.
+  useEffect(() => {
+    if (phase !== "callin") return;
+    const t = setInterval(() => {
+      api(`/api/interviews/${id}`)
+        .then((d: Interview) => {
+          setIv(d);
+          if (d.status === "completed") setPhase("done");
+          else if (d.status === "failed" || d.status === "no_answer") setPhase("callfailed");
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => clearInterval(t);
+  }, [phase, id]);
 
   const onLine = phase === "speaking" || phase === "listening" || phase === "thinking";
 
@@ -417,6 +436,10 @@ export default function InterviewPage() {
           ? { label: "Sending", cls: "bg-working text-console", dot: false }
           : phase === "done"
             ? { label: "Filed", cls: "border border-preview text-preview", dot: false }
+            : phase === "callin"
+              ? iv?.status === "in_progress"
+                ? { label: "On the line", cls: "bg-working text-console", dot: false }
+                : { label: "Call HNN", cls: "border border-working text-working", dot: false }
             : phase === "error"
               ? { label: "Not sent", cls: "border border-working text-working", dot: false }
               : { label: "Standby", cls: "border border-rule text-ink-2", dot: false };
@@ -478,6 +501,41 @@ export default function InterviewPage() {
               <RotateCcw className="size-5" aria-hidden="true" />
               Try the link again
             </button>
+          </div>
+        )}
+
+        {phase === "callin" && iv && (
+          <div className="flex flex-1 flex-col justify-center pb-24">
+            <h1 className="text-balance font-display text-[40px] font-extrabold uppercase leading-[0.95]">
+              {iv.status === "in_progress" ? "You are on air with the reporter" : "Call the HNN reporter"}
+            </h1>
+            {iv.headline && (
+              <p className="mt-3 text-[16px] leading-snug text-ink-2">
+                About the story <span className="font-semibold text-ink">{iv.headline}</span>
+              </p>
+            )}
+            {iv.status !== "in_progress" && iv.dial_number && (
+              <a
+                href={`tel:${iv.dial_number.replace(/\s/g, "")}`}
+                className="mt-8 flex h-20 w-full items-center justify-center rounded-md bg-onair font-mono text-[30px] font-bold tracking-[0.04em] text-white active:translate-y-px"
+              >
+                {iv.dial_number}
+              </a>
+            )}
+            <p className="mt-4 text-[17px] leading-snug text-ink-2">
+              {iv.status === "in_progress"
+                ? "Answer each question in a sentence or two. This page files the story when you hang up."
+                : "Tap to call. An AI reporter answers, tells you the call may be broadcast, then asks a few short questions. Calling is your consent."}
+            </p>
+          </div>
+        )}
+
+        {phase === "callfailed" && (
+          <div className="flex flex-1 flex-col justify-center pb-24">
+            <h1 className="font-display text-[44px] font-extrabold uppercase leading-[0.95]">No call came in</h1>
+            <p className="mt-4 text-[18px] leading-snug text-ink-2">
+              The desk has opened a browser interview instead. Scan the QR code on the control room screen again.
+            </p>
           </div>
         )}
 

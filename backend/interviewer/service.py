@@ -59,11 +59,20 @@ def view(iv: dict) -> dict:
     out.update(intro=INTRO, outro=OUTRO, url=interview_url(iv["id"]), path=interview_path(iv["id"]),
                interviewee_name=story.get("target_name") or "", team=story.get("target_team") or "",
                headline=story.get("headline") or "")
+    if iv.get("channel") == "polyai" and not iv.get("call_sid"):
+        out["mode"] = "inbound"
+        out["dial_number"] = config.POLYAI_INBOUND_NUMBER  # the page shows "Call HNN on ..."
     return out
 
 
 def polyai_configured() -> bool:
     return bool(config.POLYAI_AUTH_TOKEN and config.POLYAI_BASE_URL)
+
+
+def polyai_inbound_configured() -> bool:
+    """Call-in backup: we know the agent's number and can read its conversations."""
+    return bool(config.POLYAI_INBOUND_NUMBER and config.POLYAI_AGENT_ID
+                and (config.POLYAI_API_KEY or config.POLYAI_AUTH_TOKEN))
 
 
 def twilio_configured() -> bool:
@@ -77,6 +86,8 @@ def _create(story: dict, channel: str, to_number: str = "") -> dict:
     who = story.get("target_name") or "the interviewee"
     if channel == "browser":
         summary = f"Browser interview ready for {who}: {interview_url(iv['id'])}"
+    elif channel == "polyai" and not polyai_configured():
+        summary = f"Waiting for {who} to call HNN on {config.POLYAI_INBOUND_NUMBER}"
     else:
         summary = f"Calling {who} by phone via {channel}"
     events.emit("interview.requested", summary, story["id"],
@@ -109,6 +120,12 @@ def start_interview(story_id: str, channel: str | None = None) -> str:
                 return iv["id"]
             except Exception as e:  # noqa: BLE001
                 fail(iv["id"], f"PolyAI call could not be placed: {e}", fallback=False)
+        elif ch == "polyai" and not polyai_configured() and polyai_inbound_configured():
+            # no outbound on our PolyAI plan: the interviewee calls the agent, we pick the conversation up after
+            iv = _create(story, "polyai", phone)
+            from backend.interviewer import polyai
+            _bg(polyai.run_inbound, iv["id"])
+            return iv["id"]
         elif ch == "twilio" and twilio_configured() and phone:
             # Stub: Twilio is lowest priority and not implemented. Falls through to browser.
             events.emit("system", "Twilio interview channel is not implemented, using browser", story_id)

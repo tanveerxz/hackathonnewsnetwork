@@ -59,6 +59,8 @@ def fake_request(method, url, headers=None, **kw):
     if url.endswith("/conversations/CA-new/audio"):
         assert kw["params"] == {"direction": "user"}
         return httpx.Response(200, content=WAV, headers={"content-type": "audio/wav"}, request=req)
+    if url.endswith("/conversations/OUT-abc123"):
+        return httpx.Response(404, json={"error": "not found"}, request=req)
     raise AssertionError(f"unexpected {method} {url}")
 
 
@@ -93,6 +95,18 @@ latest = db.all("interviews", "story_id=?", (story["id"],), "created_at DESC")[0
 assert latest["channel"] == "browser" and latest["status"] == "pending", latest
 types = [e["type"] for e in db.all("events", "story_id=?", (story["id"],), "id")]
 assert "interview.failed" in types
+
+# call-in backup: no outbound token, the founder dials the agent, we pick up the conversation
+config.POLYAI_AUTH_TOKEN, config.POLYAI_INBOUND_NUMBER = "", "+442000000000"
+hooks.clear()
+iv3_id = service.start_interview(story["id"])
+assert service.view(db.get("interviews", iv3_id))["dial_number"] == "+442000000000"
+iv3 = wait(iv3_id)
+time.sleep(0.3)
+assert iv3["channel"] == "polyai" and iv3["status"] == "completed" and iv3["conversation_id"] == "CA-new", iv3
+assert not iv3.get("call_sid") and hooks == [iv3["id"]]
+Path(iv3["audio_path"]).unlink(missing_ok=True)
+print(f"PASS call-in: {iv3['id']} completed via conversation CA-new")
 polyai.DEBUG_LOG.unlink(missing_ok=True)
 print(f"PASS polyai mock: completed {iv['id']} ({len(iv['transcript'])} turns, WAV saved, hook fired), "
       f"no answer {iv2['id']} fell back to browser {latest['id']}")

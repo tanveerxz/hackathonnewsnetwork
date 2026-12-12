@@ -29,6 +29,7 @@ RING_TIMEOUT_S = float(config.env("POLYAI_RING_TIMEOUT_S", "90"))      # queued/
 CALL_MAX_S = float(config.env("POLYAI_CALL_MAX_S", "420"))            # longest interview we wait for
 FIND_TIMEOUT_S = float(config.env("POLYAI_FIND_TIMEOUT_S", "150"))    # give up if no conversation appears
 FETCH_TIMEOUT_S = float(config.env("POLYAI_FETCH_TIMEOUT_S", "180"))  # transcript/recording latency after hangup
+INBOUND_WAIT_S = float(config.env("POLYAI_INBOUND_WAIT_S", "600"))    # call-in: how long we wait for the call
 MATCH_SLACK_S = float(config.env("POLYAI_MATCH_SLACK_S", "90"))       # clock skew when matching by start time
 
 STATUS_OK = {"success", "completed", "complete", "answered", "in-progress", "in_progress", "connected", "ended"}
@@ -326,7 +327,31 @@ def run_call(interview_id: str, verbose: bool = False) -> dict:
     events.emit("interview.started", "Call connected, AI reporter is interviewing", story_id,
                 {"interview_id": interview_id, "channel": "polyai", "call_status": status})
     conv_hint = _find_key(st, {"conversation_id", "conversationId", "conversation_sid"}) if status else None
+    if not conv_hint and conversations_configured():
+        try:  # PolyAI telephony docs: a call's conversation_id is its call SID (unconfirmed for outbound)
+            if get_conversation(sid, story_id):
+                conv_hint = sid
+        except Exception:  # noqa: BLE001
+            pass
+    return _collect(interview_id, iv, t0, timings, conv_hint, say, FIND_TIMEOUT_S)
 
+
+def run_inbound(interview_id: str, verbose: bool = False) -> dict:
+    """Call-in backup (no outbound on the plan): the interviewee dials the agent's number. We wait for a new
+    conversation from their number (else any new one), then pull transcript and audio exactly like outbound."""
+    iv = db.get("interviews", interview_id)
+    t0 = time.time()
+
+    def say(msg):
+        if verbose:
+            print(f"[{time.time() - t0:6.1f}s] {msg}", flush=True)
+
+    return _collect(interview_id, iv, t0, {"mode": "inbound"}, None, say, INBOUND_WAIT_S, inbound=True)
+
+
+def _collect(interview_id: str, iv: dict, t0: float, timings: dict, conv_hint, say, find_timeout: float,
+             inbound: bool = False) -> dict:
+    story_id = iv["story_id"]
     if not conversations_configured():
         fb = service.fail(interview_id, "PolyAI conversations API not configured (POLYAI_AGENT_ID / POLYAI_API_KEY)")
         return {**timings, "ok": False, "fallback_interview_id": fb}
@@ -334,7 +359,7 @@ def run_call(interview_id: str, verbose: bool = False) -> dict:
     # 2. find the conversation and wait for it to finish
     triggered_at = _ts(iv.get("created_at")) or t0
     conv_id, finished, i = conv_hint, False, 0
-    deadline, find_by = time.time() + CALL_MAX_S, time.time() + FIND_TIMEOUT_S
+    deadline, find_by = time.time() + find_timeout + CALL_MAX_S, time.time() + find_timeout
     while time.time() < deadline and (conv_id or time.time() < find_by):
         if conv_id:
             conv = get_conversation(conv_id, story_id)
@@ -350,13 +375,19 @@ def run_call(interview_id: str, verbose: bool = False) -> dict:
                 timings["conversation_found_s"] = round(time.time() - t0, 1)
                 db.update("interviews", interview_id, conversation_id=conv_id)
                 say(f"conversation: {conv_id}")
+                if inbound:
+                    db.update("interviews", interview_id, status="in_progress")
+                    events.emit("interview.started", "Call-in connected, AI reporter is interviewing", story_id,
+                                {"interview_id": interview_id, "channel": "polyai", "mode": "inbound",
+                                 "conversation_id": conv_id})
                 if _conv_finished(hit):
                     finished = True
                     break
         time.sleep(_backoff(i))
         i += 1
     if not conv_id:
-        fb = service.fail(interview_id, "could not find the PolyAI conversation for this call")
+        fb = service.fail(interview_id, "nobody called HNN in time" if inbound
+                          else "could not find the PolyAI conversation for this call", "no_answer" if inbound else "failed")
         return {**timings, "ok": False, "fallback_interview_id": fb}
     timings["call_finished_s"] = round(time.time() - t0, 1)
     say(f"call finished: {finished}")
