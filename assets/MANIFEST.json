@@ -11,22 +11,69 @@
   },
   "intro": {
     "path": "assets/intro.mp4",
-    "latency_ms": 4103,
+    "latency_ms": 4327,
     "how": "ffmpeg"
   },
   "outro": {
     "path": "assets/outro.mp4",
-    "latency_ms": 1020,
+    "latency_ms": 534,
     "how": "ffmpeg"
   },
   "fallback_1_segment": {
     "path": "assets/fallback/fallback_1.json",
-    "latency_ms": 5,
+    "latency_ms": 14435,
     "how": "assembled"
   },
   "fallback_2_segment": {
     "path": "assets/fallback/fallback_2.json",
-    "latency_ms": 5,
+    "latency_ms": 19232,
     "how": "assembled"
+  },
+  "studio_bg": {
+    "path": "assets/studio_bg.jpg",
+    "latency_ms": 2724,
+    "how": "fal-ai/flux/schnell"
+  },
+  "anchor": {
+    "path": "assets/anchor.jpg",
+    "latency_ms": 1371,
+    "how": "fal-ai/flux/schnell"
+  },
+  "fallback_1_narration": {
+    "path": "assets/fallback/fallback_1.mp3",
+    "latency_ms": 3983,
+    "how": "fal-ai/elevenlabs/tts/turbo-v2.5",
+    "duration_s": 28.97
+  },
+  "fallback_1_v1": {
+    "path": "assets/fallback/fallback_1_v1.jpg",
+    "latency_ms": 3933,
+    "how": "fal-ai/flux/schnell"
+  },
+  "fallback_1_v2": {
+    "path": "assets/fallback/fallback_1_v2.jpg",
+    "latency_ms": 5094,
+    "how": "fal-ai/flux/schnell"
+  },
+  "fallback_2_narration": {
+    "path": "assets/fallback/fallback_2.mp3",
+    "latency_ms": 4078,
+    "how": "fal-ai/elevenlabs/tts/turbo-v2.5",
+    "duration_s": 25.81
+  },
+  "fallback_2_v1": {
+    "path": "assets/fallback/fallback_2_v1.jpg",
+    "latency_ms": 8975,
+    "how": "fal-ai/flux/schnell"
+  },
+  "fallback_2_v2": {
+    "path": "assets/fallback/fallback_2_v2.jpg",
+    "latency_ms": 5970,
+    "how": "fal-ai/flux/schnell"
+  },
+  "fallback_bulletin": {
+    "path": "assets/fallback/bulletin.mp4",
+    "latency_ms": 72511,
+    "how": "ffmpeg compose"
   }
 }

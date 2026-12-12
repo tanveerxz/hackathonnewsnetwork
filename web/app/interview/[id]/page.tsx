@@ -283,6 +283,17 @@ export default function InterviewPage() {
     micOff();
     const text = answerRef.current.trim() || NO_TEXT;
     await postTurn({ speaker: "interviewee", text, t_start: answerStart.current, t_end: end });
+    return text;
+  };
+
+  // PolyAI-run interview: the live agent decides every line, this page is the phone line.
+  const agentTurn = async (said: string): Promise<{ text: string; ended: boolean }> => {
+    const d = await api(`/api/interviews/${id}/agent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: said === NO_TEXT ? "(inaudible)" : said }),
+    });
+    return { text: String(d?.text || "").trim(), ended: Boolean(d?.ended) };
   };
 
   const upload = async () => {
@@ -372,6 +383,33 @@ export default function InterviewPage() {
     callStart.current = Date.now();
 
     try {
+      let polyDone = false;
+      if (iv.mode === "polyai_chat") {
+        setPhase("thinking");
+        setCurrent("Connecting you to the HNN reporter...");
+        try {
+          let reply = await agentTurn(guest ? `Hello, this is ${guest}.` : "Hello?");
+          let n = 1;
+          while (reply.text && !reply.ended && n <= 7) {
+            const said = await ask(reply.text, n++);
+            setPhase("thinking");
+            setCurrent("The reporter is thinking...");
+            reply = await agentTurn(said);
+          }
+          if (reply.text) {
+            setCurrent(reply.text);
+            setPhase("speaking");
+            const t = clock();
+            void postTurn({ speaker: "agent", text: reply.text, t_start: t, t_end: t });
+            await speak(reply.text);
+          }
+          polyDone = true;
+        } catch {
+          // PolyAI unreachable mid-call: the built-in reporter finishes the interview
+          polyDone = false;
+        }
+      }
+      if (!polyDone) {
       setCurrent(iv.intro);
       setPhase("speaking");
       void postTurn({ speaker: "agent", text: iv.intro, t_start: 0, t_end: 0 });
@@ -394,6 +432,7 @@ export default function InterviewPage() {
       const t = clock();
       void postTurn({ speaker: "agent", text: iv.outro, t_start: t, t_end: t });
       await speak(iv.outro);
+      }
     } finally {
       const r = recorder.current;
       if (r && r.state !== "inactive") {

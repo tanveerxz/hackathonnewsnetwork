@@ -287,7 +287,9 @@ def _place_call(run_id: str, channel: str | None) -> dict | None:
     v = _interview_view(iv) or {}
     ch = v.get("channel") or "browser"
     wanted_phone = bool(run.get("phone")) and channel != "browser"
-    if ch == "browser":
+    if ch == "polyai_chat":
+        note = "PolyAI interview ready: scan the QR"
+    elif ch == "browser":
         if (db.get("stories", sid) or {}).get("questions") != [QUESTION]:
             db.update("stories", sid, questions=[QUESTION])  # the browser page adds its own contextual follow-up
             if iv:

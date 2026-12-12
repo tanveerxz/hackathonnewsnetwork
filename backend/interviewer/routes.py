@@ -49,6 +49,21 @@ def turn(iid: str, t: TurnIn):
     return {"ok": True, "turn": service.add_turn(iid, t.speaker, t.text, t.t_start, t.t_end)}
 
 
+class AgentIn(BaseModel):
+    text: str = ""
+
+
+@router.post("/interviews/{iid}/agent")
+def agent(iid: str, body: AgentIn):
+    """PolyAI-run interview: relay what the interviewee said, return the live agent's next line."""
+    _iv(iid)
+    from backend.interviewer import polyai_chat
+    try:
+        return polyai_chat.turn(iid, body.text)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"PolyAI agent unavailable: {str(e)[:200]}") from e
+
+
 @router.post("/interviews/{iid}/followup")
 def followup(iid: str):
     _iv(iid)

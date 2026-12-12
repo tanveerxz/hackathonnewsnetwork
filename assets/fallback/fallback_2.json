@@ -12,8 +12,8 @@
     "Sticky notes reach record levels",
     "Coffee supply described as stable but emotional"
   ],
-  "duration_s": 21.2,
-  "narration_url": null,
+  "duration_s": 25.81,
+  "narration_url": "/files/assets/fallback/fallback_2.mp3",
   "interview_audio_url": null,
   "interview_clip": null,
   "captions": [
@@ -22,18 +22,21 @@
       "text": "In an exclusive report, one founder has pivoted four times before lunch and is calling it momentum."
     },
     {
-      "t": 6.54,
+      "t": 7.95,
       "text": "The product began as an app for dogs, became a platform for dog owners, then a marketplace, and is currently, quote, an agent."
     },
     {
-      "t": 15.38,
+      "t": 18.7,
       "text": "Investors are reportedly thrilled, mostly because nobody can explain it."
     },
     {
-      "t": 19.23,
+      "t": 23.38,
       "text": "This segment is satire."
     }
   ],
-  "visual_urls": [],
+  "visual_urls": [
+    "/files/assets/fallback/fallback_2_v1.jpg",
+    "/files/assets/fallback/fallback_2_v2.jpg"
+  ],
   "quote": null
 }
