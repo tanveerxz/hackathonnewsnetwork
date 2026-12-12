@@ -37,12 +37,12 @@ START_ALL = "bash scripts/start-all.sh"
 REQUIRED_KEYS = {
     "ANTHROPIC_API_KEY": "Reporter and Editor run rule-based without it",
     "FAL_KEY": "no fal narration or visuals, broadcast uses browser speech",
-    "POLYAI_AUTH_TOKEN": "no outbound phone call, interviews fall back to the browser page",
-    "POLYAI_API_KEY": "no PolyAI transcript or audio",
-    "POLYAI_AGENT_ID": "no PolyAI transcript or audio",
-    "DEMO_PHONE_NUMBER": "the Breaking news button has no number to call",
+    "POLYAI_AGENT_ID": "PolyAI agent id missing",
 }
 OPTIONAL_KEYS = {
+    # PolyAI runs through the ADK (poly chat) on the browser page: no outbound plan, no number, no conversations key
+    "POLYAI_AUTH_TOKEN": "no outbound phone call (expected: PolyAI runs via the ADK on the browser page)",
+    "DEMO_PHONE_NUMBER": "not needed while PolyAI runs on the browser page",
     "FIRECRAWL_API_KEY": "Firecrawl research is skipped",
     "EVENT_URL": "Firecrawl research is skipped",
 }
