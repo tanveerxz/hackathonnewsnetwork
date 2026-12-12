@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import type { HNNEvent } from "@/lib/types";
 import { Lamp, MonitorLabel, evCode, evTally, evidenceIds, fmtMs, londonClock, parseTs } from "./gallery";
@@ -28,6 +28,13 @@ export function GalleryLog({
   tipUrl: string;
   onSelect: (id: string) => void;
 }) {
+  const [bigQr, setBigQr] = useState(false);
+  useEffect(() => {
+    if (!bigQr) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setBigQr(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bigQr]);
   const latency = useMemo(() => {
     const m: Record<string, number> = {};
     for (const e of events) {
@@ -51,7 +58,7 @@ export function GalleryLog({
           </span>
         </MonitorLabel>
         {tipUrl && (
-          <a href={tipUrl} target="_blank" title={`Tip line: ${tipUrl}`} className="flex items-center gap-2 py-1.5">
+          <button type="button" onClick={() => setBigQr(true)} title="Enlarge the tip line QR" className="flex cursor-zoom-in items-center gap-2 py-1.5">
             <span className="text-right font-display text-[12px] leading-tight font-bold tracking-[0.08em] text-ink-2 uppercase">
               Tip
               <br />
@@ -60,7 +67,24 @@ export function GalleryLog({
             <span className="rounded-[2px] bg-white p-1">
               <QRCodeSVG value={tipUrl} size={44} fgColor="#07142e" />
             </span>
-          </a>
+          </button>
+        )}
+        {bigQr && tipUrl && (
+          <div
+            role="dialog"
+            aria-label="Tip line QR code"
+            onClick={() => setBigQr(false)}
+            className="fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center justify-center gap-6 bg-console/95 p-6"
+          >
+            <span className="font-display text-[clamp(32px,5vw,64px)] leading-none font-black tracking-[0.04em] text-ink uppercase">
+              Got a tip? Scan me
+            </span>
+            <span className="rounded-[6px] bg-white p-[2vmin]">
+              <QRCodeSVG value={tipUrl} size={512} fgColor="#07142e" style={{ width: "min(68vh, 80vw)", height: "min(68vh, 80vw)" }} />
+            </span>
+            <span className="font-mono text-[clamp(14px,1.6vw,22px)] text-ink-2">{tipUrl}</span>
+            <span className="font-display text-[13px] font-bold tracking-[0.1em] text-ink-3 uppercase">Click anywhere or press Esc to close</span>
+          </div>
         )}
       </div>
 
