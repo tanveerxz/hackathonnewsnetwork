@@ -126,6 +126,14 @@ def resolve(sid: str, body: ResolveIn):
     return s
 
 
+@router.post("/api/stories/{sid}/research")
+def research_story(sid: str):
+    if not db.get("stories", sid):
+        raise HTTPException(404, "no such story")
+    from backend import research
+    return {"added": research.investigate_story(sid)}
+
+
 @router.post("/api/stories/{sid}/review")
 def review(sid: str):
     """Ask the Editor to review a DRAFTED story now (demo button for seeded stories)."""

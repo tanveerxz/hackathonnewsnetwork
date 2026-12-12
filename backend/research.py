@@ -110,3 +110,105 @@ def snippets(max_pages: int = 3, max_chars: int = 1500) -> str:
     for p in pages()[:max_pages]:
         out.append(f"WEB {p['url']} ({p.get('title') or 'untitled'}):\n{(p.get('markdown') or '')[:max_chars]}")
     return "\n\n".join(out)
+
+
+# ---------- per-story investigation: search the web and the news for the claim ----------
+SEARCH_URL = "https://api.firecrawl.dev/v2/search"
+
+
+def _query(story: dict) -> str:
+    team = (story.get("target_team") or "").strip()
+    head = (story.get("headline") or "").strip()
+    for junk in ("reportedly", "Reportedly", "Breaking:", "details thin", "Details Thin"):
+        head = head.replace(junk, "")
+    return f'"{team}" {head}'.strip() if team and team.lower() not in head.lower() else head
+
+
+def search(query: str, limit: int = 4, story_id: str | None = None) -> list[dict]:
+    """Firecrawl web + news search with page markdown. Cached by query, never raises."""
+    key = f"search::{query}::{limit}"
+    with _lock:
+        cache = _load()
+        if key in cache:
+            return cache[key]
+    if not config.FIRECRAWL_API_KEY:
+        return []
+    t0, results = time.time(), []
+    try:
+        r = httpx.post(SEARCH_URL, headers={"Authorization": f"Bearer {config.FIRECRAWL_API_KEY}"},
+                       json={"query": query, "limit": limit, "sources": ["web", "news"],
+                             "scrapeOptions": {"formats": ["markdown"], "onlyMainContent": True}}, timeout=60)
+        r.raise_for_status()
+        data = (r.json() or {}).get("data") or {}
+        rows = data if isinstance(data, list) else [*(data.get("news") or []), *(data.get("web") or [])]
+        seen = set()
+        for x in rows:
+            url = x.get("url") or (x.get("metadata") or {}).get("sourceURL")
+            if not url or url in seen:
+                continue
+            seen.add(url)
+            title = x.get("title") or (x.get("metadata") or {}).get("title") or ""
+            desc = x.get("description") or x.get("snippet") or ""
+            md = (x.get("markdown") or "").replace("—", ", ")
+            results.append({"url": url, "title": str(title)[:200], "date": x.get("date") or "",
+                            "text": (f"{title}. {desc}\n{md}").strip()[:1500]})
+        ok = True
+    except Exception as e:  # noqa: BLE001
+        print(f"[research] search failed for {query!r}: {e}", flush=True)
+        ok = False
+    events.latency("firecrawl.search", (time.time() - t0) * 1000, story_id, ok=ok)
+    if ok:
+        with _lock:
+            cache = _load()
+            cache[key] = results
+            _save(cache)
+    return results
+
+
+def investigate_story(story_id: str) -> int:
+    """Search the web and news for a story's claim and attach the hits as WEB sources the Editor can cite.
+    Runs once per story. Returns how many sources were added."""
+    story = db.get("stories", story_id)
+    if not story or db.all("sources", "story_id=? AND kind='web'", (story_id,)):
+        return 0
+    q = _query(story)
+    if not q:
+        return 0
+    hits = search(q, story_id=story_id)
+    from backend import graph
+    added = 0
+    for h in hits[:4]:
+        try:
+            graph.add_source(story_id, "web", h["url"], None, h["text"], async_mirror=True)
+            added += 1
+        except Exception as e:  # noqa: BLE001
+            print(f"[research] could not store {h['url']}: {e}", flush=True)
+    titles = "; ".join(h["title"] or h["url"] for h in hits[:3])
+    events.emit("research.done",
+                f"Research: searched the web for {q!r}, {added} result{'s' if added != 1 else ''}"
+                + (f": {titles}" if titles else ", nothing found. The claim rests on the tip alone"),
+                story_id, {"query": q, "results": [{"url": h["url"], "title": h["title"]} for h in hits[:4]]})
+    if added:
+        _send_to_editor(story_id, added)
+    return added
+
+
+def _send_to_editor(story_id: str, added: int) -> None:
+    """Web evidence found for a fresh lead: hand it to the Editor now instead of waiting for an interview.
+    The Editor clears it, refuses it, or commissions an interview, exactly as after a call."""
+    from backend import orchestrator, state
+    story = db.get("stories", story_id) or {}
+    try:
+        if story.get("state") == state.DISCOVERED:
+            state.transition(story_id, state.INVESTIGATING, "system", f"Web research found {added} sources")
+            story = db.get("stories", story_id) or {}
+        if story.get("state") == state.INVESTIGATING and not db.all(
+                "interviews", "story_id=? AND status IN ('pending','calling','in_progress')", (story_id,)):
+            state.transition(story_id, state.DRAFTED, "system", "Web research complete, sending to the Editor")
+            orchestrator.run_editor(story_id, "research")
+    except Exception as e:  # noqa: BLE001
+        print(f"[research] could not hand {story_id} to the Editor: {e}", flush=True)
+
+
+def investigate_async(story_id: str) -> None:
+    threading.Thread(target=lambda: investigate_story(story_id), daemon=True).start()

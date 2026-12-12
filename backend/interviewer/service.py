@@ -202,16 +202,20 @@ def transcribe(interview_id: str, data: bytes, filename: str = "") -> str:
     iv = db.get("interviews", interview_id) or {}
     ext = (Path(filename).suffix or ".webm") if filename else ".webm"
     with tempfile.TemporaryDirectory() as d:
-        src, wav = Path(d) / f"answer{ext}", Path(d) / "answer.wav"
+        src, wav = Path(d) / f"in{ext}", Path(d) / "stt16k.wav"
         src.write_bytes(data)
-        to_wav(src, wav)
+        # 16 kHz mono keeps the upload small: speech models resample to this anyway
+        r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vn", "-ar", "16000", "-ac", "1",
+                            "-c:a", "pcm_s16le", str(wav)], capture_output=True, text=True, timeout=60)
+        if r.returncode != 0 or not wav.exists():
+            to_wav(src, wav)
         from media import fal_util
         import fal_client
         url = fal_client.SyncClient(key=config.FAL_KEY).upload_file(str(wav))
-        for endpoint, args in (("fal-ai/wizper", {"audio_url": url, "task": "transcribe", "language": "en"}),
-                               ("fal-ai/whisper", {"audio_url": url, "task": "transcribe", "language": "en"})):
+        for endpoint, args in (("fal-ai/elevenlabs/speech-to-text", {"audio_url": url, "language_code": "eng"}),
+                               ("fal-ai/wizper", {"audio_url": url, "task": "transcribe", "language": "en"})):
             try:
-                res, _ = fal_util.call(endpoint, args, iv.get("story_id"), timeout=40)
+                res, _ = fal_util.call(endpoint, args, iv.get("story_id"), timeout=30)
                 text = (res.get("text") or " ".join(c.get("text", "") for c in res.get("chunks") or [])).strip()
                 return text
             except Exception as e:  # noqa: BLE001
