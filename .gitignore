@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+backend/data/
+node_modules/
+web/.next/
+scripts/.scaffold.log
+*.log
+scratch_t/

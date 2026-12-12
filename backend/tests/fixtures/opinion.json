@@ -1,0 +1,34 @@
+{
+  "story": {
+    "headline": "Founder declares own app best thing at hackathon",
+    "angle": "A man, a biscuit tracker, and total confidence.",
+    "reason": "Pure attributed opinion: publishable with one source.",
+    "target_name": "Tom Okafor",
+    "target_team": "Team Biscuit",
+    "questions": ["Best by what measure?"]
+  },
+  "tip": {
+    "name": "Tom Okafor",
+    "team": "Team Biscuit",
+    "project": "Crumb",
+    "tip": "Our app Crumb is the best thing at this hackathon, no contest.",
+    "consent": 0,
+    "phone": ""
+  },
+  "mock": {
+    "editor.review": {
+      "claims": [
+        {"claim_id": null, "text": "Tom Okafor says Crumb is the best thing at this hackathon", "kind": "opinion",
+         "speaker": "Tom Okafor", "supports": ["M1"], "contradicts": [], "superseded": false, "resolved_by": [],
+         "note": "His own view, stated in his tip."}
+      ],
+      "followup_questions": []
+    },
+    "editor.script": {
+      "script": "Good evening. We begin with confidence, the one resource this hackathon is not short of. Tom Okafor of Team Biscuit says his app, Crumb, is the best thing at this hackathon. That is his view. HNN has not ranked the other things. More on this story as Tom develops it.",
+      "quote": null,
+      "kicker": "DEVELOPING",
+      "ticker": ["Okafor: Crumb is the best thing here", "HNN declines to rank things", "Team Biscuit remains confident"]
+    }
+  }
+}

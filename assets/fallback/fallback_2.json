@@ -1,0 +1,39 @@
+{
+  "story_id": "fallback_2",
+  "headline": "Founder Pivots Four Times Before Lunch, Calls It Momentum",
+  "kicker": "EXCLUSIVE",
+  "satire": true,
+  "lower_third": {
+    "name": "HNN Newsdesk",
+    "title": "Satire segment"
+  },
+  "ticker": [
+    "SATIRE: Pitch deck now on version 19",
+    "Sticky notes reach record levels",
+    "Coffee supply described as stable but emotional"
+  ],
+  "duration_s": 21.2,
+  "narration_url": null,
+  "interview_audio_url": null,
+  "interview_clip": null,
+  "captions": [
+    {
+      "t": 0.0,
+      "text": "In an exclusive report, one founder has pivoted four times before lunch and is calling it momentum."
+    },
+    {
+      "t": 6.54,
+      "text": "The product began as an app for dogs, became a platform for dog owners, then a marketplace, and is currently, quote, an agent."
+    },
+    {
+      "t": 15.38,
+      "text": "Investors are reportedly thrilled, mostly because nobody can explain it."
+    },
+    {
+      "t": 19.23,
+      "text": "This segment is satire."
+    }
+  ],
+  "visual_urls": [],
+  "quote": null
+}

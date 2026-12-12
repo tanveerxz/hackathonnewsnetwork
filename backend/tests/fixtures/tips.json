@@ -1,0 +1,37 @@
+{
+  "tips": [
+    {"name": "Priya Shah", "team": "Team Latency", "project": "Zapdash", "consent": 1, "phone": "+440000000001",
+     "tip": "We built Zapdash, a voice agent that books dentist appointments, in just 4 hours and it already has 500 users."},
+    {"name": "Tom Okafor", "team": "Team Biscuit", "project": "Crumb", "consent": 0, "phone": "",
+     "tip": "Our app Crumb is the best thing at this hackathon, no contest."},
+    {"name": "Lena Fischer", "team": "Null Pointers", "project": "Standup Killer", "consent": 1, "phone": "+440000000002",
+     "tip": "Our agent attended three of our own standups today and nobody noticed it was not a person."},
+    {"name": "Sam Reyes", "team": "Team Latency", "project": "Zapdash", "consent": 0, "phone": "",
+     "tip": "Zapdash crashed twice during the dry run, the demo is held together with tape."},
+    {"name": "Mo Hadid", "team": "Solo", "project": "FridgeGPT", "consent": 1, "phone": "+440000000003",
+     "tip": "I trained a model on my fridge and it now refuses to let me order pizza."}
+  ],
+  "mock": {
+    "reporter.rank": {
+      "stories": [
+        {"story_id": null, "headline": "Four hours, 500 users: Zapdash claim under strain", "angle": "A teammate says the demo is held together with tape.",
+         "reason": "Boldest claim on the floor and a second tip disputes it.", "summary": "Tipster claims a four hour build and 500 users. A teammate reports two crashes.",
+         "tip_ids": ["$0", "$3"], "target_tip_id": "$0", "target_name": "Priya Shah", "target_team": "Team Latency",
+         "questions": ["Four hours, start to finish, or four hours today?", "Who are the 500 users, by name if possible?", "What is the tape holding together?"],
+         "satire": false, "rank": 1},
+        {"story_id": null, "headline": "AI attends three standups, nobody notices", "angle": "The meeting that could have been an agent.",
+         "reason": "On theme: agents doing the work while humans stay in charge, allegedly.", "summary": "A team says its agent sat through three standups undetected.",
+         "tip_ids": ["$2"], "target_tip_id": "$2", "target_name": "Lena Fischer", "target_team": "Null Pointers",
+         "questions": ["What did the agent say at standup?", "Has anyone told the team yet?"], "satire": false, "rank": 2},
+        {"story_id": null, "headline": "Fridge takes control of household pizza policy", "angle": "Man loses argument to appliance.",
+         "reason": "Funniest human interest story of the day.", "summary": "A solo hacker says his fridge model blocks pizza orders.",
+         "tip_ids": ["$4"], "target_tip_id": "$4", "target_name": "Mo Hadid", "target_team": "Solo",
+         "questions": ["What does the fridge want?", "Have you tried ordering from another room?"], "satire": true, "rank": 3},
+        {"story_id": null, "headline": "Founder declares own app best at hackathon", "angle": "Confidence remains in good supply.",
+         "reason": "Light relief, attributed opinion only.", "summary": "A founder says his app is the best thing here.",
+         "tip_ids": ["$1"], "target_tip_id": "$1", "target_name": "Tom Okafor", "target_team": "Team Biscuit",
+         "questions": ["Best by what measure?", "Who came second?"], "satire": false, "rank": 4}
+      ]
+    }
+  }
+}

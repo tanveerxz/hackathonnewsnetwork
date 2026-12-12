@@ -1,0 +1,32 @@
+{
+  "logo": {
+    "path": "assets/logo.svg",
+    "latency_ms": 0,
+    "how": "ffmpeg"
+  },
+  "theme": {
+    "path": "assets/theme.mp3",
+    "latency_ms": 387,
+    "how": "ffmpeg aevalsrc synth"
+  },
+  "intro": {
+    "path": "assets/intro.mp4",
+    "latency_ms": 4103,
+    "how": "ffmpeg"
+  },
+  "outro": {
+    "path": "assets/outro.mp4",
+    "latency_ms": 1020,
+    "how": "ffmpeg"
+  },
+  "fallback_1_segment": {
+    "path": "assets/fallback/fallback_1.json",
+    "latency_ms": 5,
+    "how": "assembled"
+  },
+  "fallback_2_segment": {
+    "path": "assets/fallback/fallback_2.json",
+    "latency_ms": 5,
+    "how": "assembled"
+  }
+}

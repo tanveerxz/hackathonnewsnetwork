@@ -1,0 +1,47 @@
+{
+  "story_id": "fallback_1",
+  "headline": "Hackathon Team Discovers Wifi Is Also Competing",
+  "kicker": "DEVELOPING",
+  "satire": true,
+  "lower_third": {
+    "name": "HNN Newsdesk",
+    "title": "Satire segment"
+  },
+  "ticker": [
+    "SATIRE: Pizza arrival remains the only reliable milestone",
+    "Local laptop battery at 4 percent and falling",
+    "Demo gods unavailable for comment"
+  ],
+  "duration_s": 22.2,
+  "narration_url": null,
+  "interview_audio_url": null,
+  "interview_clip": null,
+  "captions": [
+    {
+      "t": 0.0,
+      "text": "Good evening."
+    },
+    {
+      "t": 2.0,
+      "text": "Tonight, a hackathon team in Shoreditch reports that the wifi is, in fact, also competing."
+    },
+    {
+      "t": 7.77,
+      "text": "Sources say it has been quietly dropping connections just before every live demo, a strategy experts call incredibly effective."
+    },
+    {
+      "t": 15.08,
+      "text": "Organisers insist the network is a neutral participant."
+    },
+    {
+      "t": 18.15,
+      "text": "The network declined to comment."
+    },
+    {
+      "t": 20.15,
+      "text": "This segment is satire."
+    }
+  ],
+  "visual_urls": [],
+  "quote": null
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200">
+<rect width="640" height="200" rx="14" fill="#0B1F44"/>
+<rect x="0" y="0" width="250" height="200" rx="14" fill="#D7182A"/>
+<rect x="236" y="0" width="14" height="200" fill="#D7182A"/>
+<text x="125" y="135" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="96" fill="#FFFFFF" text-anchor="middle">HNN</text>
+<text x="275" y="95" font-family="Arial, sans-serif" font-weight="800" font-size="40" fill="#FFFFFF">HACKATHON</text>
+<text x="275" y="145" font-family="Arial, sans-serif" font-weight="800" font-size="40" fill="#FFFFFF">NEWS NETWORK</text>
+<rect x="275" y="160" width="340" height="6" fill="#D7182A"/>
+</svg>

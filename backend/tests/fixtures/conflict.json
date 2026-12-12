@@ -1,0 +1,77 @@
+{
+  "story": {
+    "headline": "Voice agent built in four hours already has 500 users, team says",
+    "angle": "A dentist-booking voice agent that claims to have gone from zero to 500 users before lunch.",
+    "reason": "Boldest speed and traction claim on the floor.",
+    "target_name": "Priya Shah",
+    "target_team": "Team Latency",
+    "questions": ["You say four hours. Start to finish?", "Who are the 500 users?"]
+  },
+  "tip": {
+    "name": "Priya Shah",
+    "team": "Team Latency",
+    "project": "Zapdash",
+    "tip": "We built Zapdash, a full voice agent that books dentist appointments, in just 4 hours today and it already has 500 users. Best project here.",
+    "consent": 1,
+    "phone": "+440000000000"
+  },
+  "interview": [
+    {"speaker": "agent", "text": "Priya, your tip says Zapdash was built in four hours. Start to finish?", "t_start": 35.0, "t_end": 40.5},
+    {"speaker": "interviewee", "text": "Honestly, the agent itself took about three weeks before the hackathon. Today we mostly wired up the demo.", "t_start": 42.0, "t_end": 51.0},
+    {"speaker": "agent", "text": "And the five hundred users?", "t_start": 53.0, "t_end": 55.0},
+    {"speaker": "interviewee", "text": "Five hundred is the waitlist. Active users, that is me and my mum.", "t_start": 58.0, "t_end": 66.0},
+    {"speaker": "agent", "text": "Is it the best project here?", "t_start": 68.0, "t_end": 70.0},
+    {"speaker": "interviewee", "text": "I think it is the most useful thing in this room and I will fight anyone who disagrees.", "t_start": 72.0, "t_end": 79.0}
+  ],
+  "followup_interview": [
+    {"speaker": "agent", "text": "Your tip said four hours, on our call you said three weeks. Which is it?", "t_start": 4.0, "t_end": 9.0},
+    {"speaker": "interviewee", "text": "Three weeks for the agent. The four hours was only the demo wiring today. The tip oversold it, sorry.", "t_start": 11.0, "t_end": 19.0},
+    {"speaker": "agent", "text": "And is it 500 users or a 500 person waitlist?", "t_start": 21.0, "t_end": 25.0},
+    {"speaker": "interviewee", "text": "Five hundred people on the waitlist. Two active users.", "t_start": 27.0, "t_end": 32.0}
+  ],
+  "mock": {
+    "editor.review": {
+      "claims": [
+        {"claim_id": null, "text": "Zapdash was built in 4 hours", "kind": "fact", "speaker": null,
+         "supports": ["M1"], "contradicts": ["M3"], "superseded": false, "resolved_by": [],
+         "note": "The tip says four hours, the interviewee says the agent took three weeks."},
+        {"claim_id": null, "text": "Zapdash already has 500 users", "kind": "fact", "speaker": null,
+         "supports": ["M1"], "contradicts": ["M5"], "superseded": false, "resolved_by": [],
+         "note": "The tip says 500 users, the interviewee says 500 is a waitlist."},
+        {"claim_id": null, "text": "Priya Shah says Zapdash is the most useful thing in the room", "kind": "opinion",
+         "speaker": "Priya Shah", "supports": ["M7"], "contradicts": [], "superseded": false, "resolved_by": [],
+         "note": "Said on the record in the interview."}
+      ],
+      "followup_questions": [
+        "Your tip said four hours, on our call you said three weeks. Which is it?",
+        "Is it 500 users or a 500 person waitlist?"
+      ]
+    },
+    "editor.review.resolved": {
+      "claims": [
+        {"claim_id": null, "text": "Zapdash was built in 4 hours", "kind": "fact", "speaker": null,
+         "supports": ["M1"], "contradicts": ["M3", "M9"], "superseded": true, "resolved_by": ["M9"],
+         "note": "Withdrawn by the tipster in the follow-up."},
+        {"claim_id": null, "text": "Zapdash already has 500 users", "kind": "fact", "speaker": null,
+         "supports": ["M1"], "contradicts": ["M5", "M11"], "superseded": true, "resolved_by": ["M11"],
+         "note": "Withdrawn by the tipster in the follow-up."},
+        {"claim_id": null, "text": "Priya Shah says the Zapdash agent took three weeks and only the demo wiring took four hours",
+         "kind": "opinion", "speaker": "Priya Shah", "supports": ["M3", "M9"], "contradicts": [], "superseded": false,
+         "resolved_by": [], "note": "Consistent across both interviews."},
+        {"claim_id": null, "text": "Priya Shah says Zapdash has a 500 person waitlist and two active users",
+         "kind": "opinion", "speaker": "Priya Shah", "supports": ["M5", "M11"], "contradicts": [], "superseded": false,
+         "resolved_by": [], "note": "Consistent across both interviews."},
+        {"claim_id": null, "text": "Priya Shah says Zapdash is the most useful thing in the room", "kind": "opinion",
+         "speaker": "Priya Shah", "supports": ["M7"], "contradicts": [], "superseded": false, "resolved_by": [],
+         "note": "Said on the record in the interview."}
+      ],
+      "followup_questions": []
+    },
+    "editor.script": {
+      "script": "Good evening. Tonight, a correction that arrived faster than the product. Team Latency told HNN that Zapdash, a voice agent that books dentist appointments, was built in four hours. Founder Priya Shah now says the agent took three weeks \u2014 and only the demo wiring took four hours. The 500 users? She says that is a waitlist, with two active users. In her words: \"Active users, that is me and my mum.\" Shah still says it is the most useful thing in the room. HNN can confirm it is certainly the most honest. Back to you.",
+      "quote": "Active users, that is me and my mum.",
+      "kicker": "EXCLUSIVE",
+      "ticker": ["Zapdash: three weeks, not four hours, founder says", "500 is a waitlist, founder says", "Two active users, one is mum"]
+    }
+  }
+}

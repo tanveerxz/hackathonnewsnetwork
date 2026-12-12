@@ -1,0 +1,216 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   HNN GALLERY: a live TV production control room.
+   Tally law: red = on air + human decisions ONLY.
+   green = preview ready. amber = agent working / needs human.
+   ============================================================ */
+
+@theme inline {
+  /* Gallery palette */
+  --color-console: #050e22;        /* room ground */
+  --color-desk: #07142e;           /* console surface */
+  --color-bezel: #0b1f44;          /* monitor bezels, brand navy */
+  --color-panel: #13294f;          /* raised panel */
+  --color-rule: #1f3a6b;           /* hairlines */
+  --color-glass: #02060f;          /* monitor glass */
+  --color-ink: #f4f6fb;            /* primary text on console */
+  --color-ink-2: #b7c3dc;          /* secondary text, navy tinted */
+  --color-ink-3: #7d8db0;          /* tertiary, labels at rest */
+  --color-onair: #d7182a;          /* brand red: on air + human controls */
+  --color-onair-hi: #ff3347;
+  --color-preview: #19c37d;        /* preview tally */
+  --color-working: #f2a900;        /* agent working, needs human */
+  --color-paper: #ffffff;
+
+  --font-sans: var(--font-barlow);
+  --font-display: var(--font-barlow-condensed);
+  --font-mono: var(--font-jetbrains);
+  --font-heading: var(--font-barlow-condensed);
+
+  /* shadcn bridge */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+
+  --animate-tally: tally 1.2s ease-in-out infinite;
+}
+
+@keyframes tally {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+:root {
+  --background: #050e22;
+  --foreground: #f4f6fb;
+  --card: #0b1f44;
+  --card-foreground: #f4f6fb;
+  --popover: #13294f;
+  --popover-foreground: #f4f6fb;
+  --primary: #d7182a;
+  --primary-foreground: #ffffff;
+  --secondary: #13294f;
+  --secondary-foreground: #f4f6fb;
+  --muted: #13294f;
+  --muted-foreground: #b7c3dc;
+  --accent: #1f3a6b;
+  --accent-foreground: #f4f6fb;
+  --destructive: #d7182a;
+  --border: #1f3a6b;
+  --input: #1f3a6b;
+  --ring: #f4f6fb;
+  --radius: 4px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: dark;
+    scrollbar-color: #1f3a6b #050e22;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "tnum" 1;
+  }
+  ::selection {
+    background: #d7182a;
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid #f4f6fb;
+    outline-offset: 2px;
+  }
+  input, textarea {
+    caret-color: #d7182a;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+/* Claim status as line form (never colour alone) */
+@layer components {
+  .claim-supported {
+    text-decoration: underline solid #19c37d 2px;
+    text-underline-offset: 4px;
+  }
+  .claim-contradicted {
+    text-decoration: line-through wavy #ff3347 2px;
+  }
+  .claim-unverified {
+    text-decoration: underline dashed #7d8db0 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ============================================================
+   Gallery components (appended)
+   ============================================================ */
+@theme inline {
+  --animate-flash: flash 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes flash {
+  0% { opacity: 1; }
+  100% { opacity: 0.25; }
+}
+@keyframes umd-flash {
+  0%, 49% { background-color: #f2a900; color: #050e22; }
+  50%, 100% { background-color: #000; color: #f2a900; }
+}
+@keyframes wipe-out {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+@keyframes wipe-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes armed-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #ff3347, 0 6px 16px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 0 4px #ff3347, 0 6px 16px rgba(0, 0, 0, 0.5); }
+}
+@keyframes skel {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.8; }
+}
+
+@layer components {
+  .umd-flash { animation: umd-flash 0.9s steps(1) infinite; }
+  .wipe-out { animation: wipe-out 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .wipe-in { animation: wipe-in 620ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
+  .armed { animation: armed-glow 0.8s ease-in-out infinite; }
+  .skel { background: #13294f; animation: skel 1.4s ease-in-out infinite; }
+
+  /* physical console keys */
+  .key {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 3px;
+    font-family: var(--font-barlow-condensed);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: #13294f;
+    color: #f4f6fb;
+    border: 1px solid #1f3a6b;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 6px rgba(0, 0, 0, 0.45);
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms ease-out, opacity 120ms;
+  }
+  .key:hover:not(:disabled) { background: #1a3561; }
+  .key:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .key:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+  .key-red {
+    background: #d7182a;
+    border-color: #ff3347;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 8px rgba(0, 0, 0, 0.5);
+  }
+  .key-red:hover:not(:disabled) { background: #e8202f; }
+  .key-red-outline { color: #ff6b78; border-color: #d7182a; }
+  .key-red-outline:hover:not(:disabled) { background: #2a1430; }
+
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #1f3a6b transparent; }
+
+  .glass {
+    background: #02060f;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe-out, .wipe-in, .armed, .umd-flash, .animate-tally, .animate-flash, .skel { animation: none !important; }
+}
